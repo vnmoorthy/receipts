@@ -6,6 +6,7 @@
 // Requires macOS, Messages signed in to iMessage, and Full Disk Access for the
 // app that launches Receipts (Terminal / iTerm / Claude).
 import http from 'node:http'
+import { execFile } from 'node:child_process'
 import { IMessageSDK } from '@photon-ai/imessage-kit'
 
 const PHONE = process.env.MY_PHONE
@@ -21,10 +22,28 @@ const isMine = (handle) => {
   return PHONE.includes('@') ? String(handle).toLowerCase().includes(me) : digits(handle) === me
 }
 
-const sdk = new IMessageSDK()
 const seen = new Set()
 let watching = false
 let lastError = null
+let sdk = null
+try {
+  sdk = new IMessageSDK()
+} catch (e) {
+  lastError = `chat.db unavailable (grant Full Disk Access): ${e?.code || e?.message || e}`
+  console.error('[imessage]', lastError)
+}
+
+// Send without chat.db access: AppleScript to Messages.app (needs only Automation permission).
+const osaSend = (to, text) => new Promise((resolve, reject) => {
+  const script = `on run argv
+  tell application "Messages"
+    set svc to 1st account whose service type = iMessage
+    send (item 2 of argv) to participant (item 1 of argv) of svc
+  end tell
+end run`
+  execFile('osascript', ['-e', script, to, text], (err, _o, stderr) => err ? reject(new Error(stderr || err.message)) : resolve())
+})
+const sendText = (text) => sdk ? sdk.send({ to: PHONE, text }) : osaSend(PHONE, text)
 
 async function forward(msg) {
   const key = msg.id ?? msg.guid ?? `${msg.chatId}:${msg.text}:${msg.date}`
@@ -43,7 +62,7 @@ async function forward(msg) {
   }
 }
 
-try {
+if (sdk) try {
   await sdk.startWatching({
     onDirectMessage: forward,
     onFromMeMessage: forward,   // texting your own number: replies typed on your phone are "from me"
@@ -67,7 +86,7 @@ http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const { text } = JSON.parse(body || '{}')
-        await sdk.send({ to: PHONE, text: `${MARK} ${text}` })
+        await sendText(`${MARK} ${text}`)
         res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":true}')
       } catch (e) {
         lastError = String(e?.message || e)
@@ -80,5 +99,5 @@ http.createServer(async (req, res) => {
   res.writeHead(404); res.end()
 }).listen(PORT, '127.0.0.1', () => console.log(`[imessage] sidecar on 127.0.0.1:${PORT}`))
 
-const stop = async () => { try { await sdk.stopWatching?.(); await sdk.close?.() } finally { process.exit(0) } }
+const stop = async () => { try { await sdk?.stopWatching?.(); await sdk?.close?.() } finally { process.exit(0) } }
 process.on('SIGTERM', stop); process.on('SIGINT', stop)
