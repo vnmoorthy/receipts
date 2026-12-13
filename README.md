@@ -179,6 +179,15 @@ Then open **http://localhost:8787** and:
 5. Press **Charge me again**, then **YES**. The agent files a dispute on the bank portal with the proof packet.
 6. Delete a rule from the Playbook and the agent gets fooled again. The learning is real.
 
+### Real iMessage approvals (Photon)
+
+```bash
+cd backend/imessage && npm install && cd ../..
+echo "MY_PHONE=+15551234567" >> .env      # your number or Apple ID email
+```
+
+Give **Full Disk Access** to the app that runs `./run.sh` (System Settings → Privacy & Security → Full Disk Access), then restart it. Receipts launches a Photon `imessage-kit` sidecar that texts you each approval and receipt. **Text back** `YES`, `NO`, `cancel my gym` or `status` and the agent acts on it.
+
 ### Development
 
 ```bash

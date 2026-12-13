@@ -21,6 +21,31 @@ DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 @app.on_event("startup")
 async def _startup():
     core.bus.loop = asyncio.get_running_loop()
+    core.start_imessage_sidecar()
+
+
+@app.on_event("shutdown")
+def _shutdown():
+    core.stop_imessage_sidecar()
+
+
+@app.post("/api/imessage/inbound")
+def api_imessage_inbound(body: dict = Body(...)):
+    """A reply you sent from your phone (forwarded by the Photon sidecar)."""
+    text = (body.get("text") or "").strip()
+    low = text.lower().strip(" .!")
+    pending = [m for m in core.store.messages if m.get("approval") and not m["approval"].get("answered")]
+    if low in ("yes", "y", "yep", "yeah", "approve", "ok", "do it", "no", "n", "nope", "stop", "cancel it") and pending:
+        return api_approve({"message_id": pending[-1]["id"], "answer": "no" if low in ("no", "n", "nope", "stop") else "yes"})
+    if "cancel" in low:
+        target = next((s for s in core.subscriptions() if s["id"] != "gym" and s["merchant"].split()[0].lower() in low), None)
+        return api_cancel_request({"sub_id": target["id"] if target else "gym"})
+    if low in ("status", "savings"):
+        st = core.get_state()
+        core.add_message(text, "user")
+        return core.add_message(f"Recovered ${st['savings_per_year']}/yr (auditor-verified). Still leaking ${st['leaking_per_year']}/yr.")
+    core.add_message(text, "user")
+    return core.add_message("I can cancel subscriptions for you. Try \"cancel my gym\", or reply YES / NO to a pending request.")
 
 
 @app.get("/api/state")

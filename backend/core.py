@@ -188,8 +188,17 @@ def backends() -> dict:
         "openai": "live" if oai else "off",
         "traceroot": "live" if TRACE_ON else "fallback",
         "smol": smol_ok if os.getenv("RECEIPTS_AUDITOR", "smol") == "smol" else "fallback",
-        "imessage": "live" if os.getenv("MY_PHONE") else "off",
+        "imessage": _imessage_status(),
     }
+
+
+def _imessage_status() -> str:
+    if not os.getenv("MY_PHONE"):
+        return "off"
+    h = imessage_health()
+    if not h:
+        return "fallback"
+    return "live" if h.get("watching") else "fallback"
 
 
 def subscriptions() -> list[dict]:
@@ -241,19 +250,50 @@ def push_state():
 
 
 # ---------------------------------------------------------------- messaging (Photon iMessage + in-app phone)
-def send_imessage(text: str):
-    phone = os.getenv("MY_PHONE")
-    if not phone:
+IMESSAGE_SIDECAR = f"http://127.0.0.1:{os.getenv('IMESSAGE_SIDECAR_PORT', '8788')}"
+_sidecar_proc = None
+
+
+def start_imessage_sidecar():
+    """Launch the Photon iMessage sidecar (backend/imessage/watch.mjs) when MY_PHONE is set."""
+    global _sidecar_proc
+    if not os.getenv("MY_PHONE") or _sidecar_proc is not None:
         return
-    kit = ROOT / "imessage" / "send.mjs"
+    d = ROOT / "imessage"
+    if not (d / "node_modules").exists():
+        log("iMessage: run `npm install` in backend/imessage to enable Photon", "warn")
+        return
+    logf = open(DATA / "imessage.log", "a")
+    _sidecar_proc = subprocess.Popen(["node", "watch.mjs"], cwd=str(d), stdout=logf, stderr=subprocess.STDOUT,
+                                     env={**os.environ, "RECEIPTS_BACKEND": f"http://127.0.0.1:{os.getenv('PORT', '8787')}"})
+    log(f"iMessage sidecar (Photon) started for {os.getenv('MY_PHONE')}")
+
+
+def stop_imessage_sidecar():
+    if _sidecar_proc is not None:
+        _sidecar_proc.terminate()
+
+
+def imessage_health() -> dict | None:
     try:
-        if kit.exists():
-            subprocess.Popen(["node", str(kit), phone, text], cwd=str(kit.parent))
-        else:
-            esc = text.replace('"', '\\"')
-            subprocess.Popen(["osascript", "-e", f'tell application "Messages" to send "{esc}" to buddy "{phone}"'])
-    except Exception as e:
-        log(f"iMessage send failed: {e}", "warn")
+        return httpx.get(f"{IMESSAGE_SIDECAR}/health", timeout=1).json()
+    except Exception:
+        return None
+
+
+def send_imessage(text: str):
+    if not os.getenv("MY_PHONE"):
+        return
+
+    def _send():
+        try:
+            r = httpx.post(f"{IMESSAGE_SIDECAR}/send", json={"text": text}, timeout=20)
+            if r.status_code != 200:
+                log(f"iMessage send failed: {r.text[:160]}", "warn")
+        except Exception as e:
+            log(f"iMessage sidecar unreachable: {e}", "warn")
+
+    threading.Thread(target=_send, daemon=True).start()
 
 
 def add_message(text: str, from_: str = "agent", approval: dict | None = None) -> dict:
@@ -265,7 +305,7 @@ def add_message(text: str, from_: str = "agent", approval: dict | None = None) -
         store.save()
     bus.publish("message", m)
     if from_ == "agent":
-        send_imessage(text + ("  Reply YES or NO." if approval else ""))
+        send_imessage(text + ("\n\nReply YES or NO." if approval else ""))
     return m
 
 
