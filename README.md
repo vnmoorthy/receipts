@@ -15,7 +15,7 @@
 [![OpenAI](https://img.shields.io/badge/LLM-OpenAI-c6ff3d?style=for-the-badge&labelColor=07080b)](https://openai.com)
 [![License: MIT](https://img.shields.io/badge/license-MIT-white?style=for-the-badge&labelColor=07080b)](LICENSE)
 
-[**Quickstart**](#-quickstart) · [**How it works**](#-how-it-works) · [**Architecture**](#-architecture) · [**Results**](#-real-results) · [**Demo script**](deck/STORYBOARD.md) · [**Pitch deck**](deck/index.html)
+[**Quickstart**](#-quickstart) · [**How it works**](#-how-it-works) · [**Architecture**](#-architecture) · [**Results**](#-real-results) · [**Demo script**](deck/STORYBOARD.md) · [**Pitch deck**](https://vnmoorthy.github.io/receipts/deck/) · [**PPTX**](deck/Receipts.pptx)
 
 </div>
 
