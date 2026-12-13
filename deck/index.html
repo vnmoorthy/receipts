@@ -49,7 +49,7 @@ p.lead{font-size:30px;line-height:1.4;color:var(--mute);max-width:1200px}
 @keyframes blink{50%{opacity:0}}
 
 /* stamp */
-.stamp{position:absolute;font-family:var(--mono);font-weight:900;letter-spacing:.08em;border:6px solid currentColor;border-radius:14px;padding:10px 26px;text-transform:uppercase;opacity:0;mix-blend-mode:screen}
+.stamp{position:absolute;font-family:var(--mono);font-weight:900;letter-spacing:.08em;border:6px solid currentColor;border-radius:14px;padding:10px 26px;text-transform:uppercase;opacity:0}
 .stamp.red{color:var(--red);transform:rotate(-12deg)}
 .stamp.green{color:var(--lime);transform:rotate(-8deg)}
 .slam{animation:slam .55s cubic-bezier(.3,1.6,.5,1) forwards}
@@ -89,7 +89,7 @@ p.lead{font-size:30px;line-height:1.4;color:var(--mute);max-width:1200px}
 .node.on rect{stroke:var(--lime);filter:drop-shadow(0 0 14px rgba(198,255,61,.35))}
 .node.bad rect{stroke:var(--red);filter:drop-shadow(0 0 14px rgba(255,77,79,.4))}
 .flow{stroke:#2a3040;stroke-width:3;fill:none}
-.flow.live{stroke:url(#gl);stroke-dasharray:10 12;animation:dash 1.2s linear infinite}
+.flow.live{stroke:#c6ff3d;stroke-opacity:.55;stroke-dasharray:10 12;animation:dash 1.2s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-44}}
 
 /* results */
@@ -234,9 +234,9 @@ p.lead{font-size:30px;line-height:1.4;color:var(--mute);max-width:1200px}
 <!-- 5 DEMO FLOW -->
 <section class="slide" id="s5" data-n="5">
   <div class="kicker rv">Live demo flow</div>
-  <h2 class="rv" style="--d:1;font-size:54px">One tap. Two runs. One verified receipt.</h2>
+  <h2 class="rv" style="--d:1;font-size:54px;margin-bottom:10px">One tap. Two runs. One verified receipt.</h2>
   <div id="pipe" class="rv" style="--d:2;margin-top:10px">
-  <svg viewBox="0 0 1400 560" width="1400" height="560">
+  <svg viewBox="0 0 1400 580" width="1400" height="580">
     <defs>
       <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#c6ff3d" stop-opacity=".2"/><stop offset="1" stop-color="#c6ff3d"/></linearGradient>
       <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -262,7 +262,7 @@ p.lead{font-size:30px;line-height:1.4;color:var(--mute);max-width:1200px}
     <g class="node" data-k="8"><rect x="800" y="420" width="180" height="80" rx="16"/><text x="890" y="456" text-anchor="middle" fill="#eef1f6" font-size="20" font-weight="700">Run 2 · rules</text><text x="890" y="480" text-anchor="middle" fill="#8a93a6" font-size="14">playbook applied</text></g>
     <g class="node on" data-k="9"><rect x="1080" y="420" width="250" height="80" rx="16"/><text x="1205" y="456" text-anchor="middle" fill="#c6ff3d" font-size="22" font-weight="800" font-family="ui-monospace,Menlo,monospace">VERIFIED · SA-46229</text><text x="1205" y="480" text-anchor="middle" fill="#8a93a6" font-size="14">proof packet · savings tick</text></g>
     <!-- particles -->
-    <g filter="url(#glow)">
+    <g filter="url(#glow)" class="print-hide">
       <circle r="6" fill="#c6ff3d"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
       <circle r="6" fill="#c6ff3d"><animateMotion dur="1.4s" begin=".3s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
       <circle r="6" fill="#c6ff3d"><animateMotion dur="1.4s" begin=".6s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
@@ -299,21 +299,21 @@ p.lead{font-size:30px;line-height:1.4;color:var(--mute);max-width:1200px}
   <div class="kicker rv">Self-improvement · real measured runs</div>
   <h2 class="rv" style="--d:1;font-size:54px">It got fooled once. <span class="lime">Then it wrote the rules.</span></h2>
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:30px;margin-top:26px">
-    <div class="card rv" style="--d:2;position:relative;overflow:hidden">
+    <div class="card rv" style="--d:2;position:relative;overflow:hidden;padding-bottom:120px">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Run 1 · no rules</h3><span class="mono mute" style="font-size:15px">IronTemple Fitness · seed 0</span></div>
       <div class="metric"><span class="lbl">steps</span><div class="bar-track"><div class="bar-fill" data-w="70%" style="background:var(--amber)"></div></div><span class="val"><span class="count" data-to="7">0</span></span></div>
       <div class="metric"><span class="lbl">duration</span><div class="bar-track"><div class="bar-fill" data-w="72%" style="background:var(--amber)"></div></div><span class="val"><span class="count" data-to="25.7" data-dec="1">0</span>s</span></div>
       <div class="metric"><span class="lbl">cost</span><div class="bar-track"><div class="bar-fill" data-w="45%" style="background:var(--amber)"></div></div><span class="val">$<span class="count" data-to="0.0031" data-dec="4">0</span></span></div>
       <div style="font-size:19px;color:var(--mute);margin-top:12px">Claimed "cancellation is complete." Auditor: <span class="red mono">PAUSED</span>.</div>
-      <div class="stamp red" id="s7red" style="font-size:40px;right:30px;bottom:60px">Unverified</div>
+      <div class="stamp red" id="s7red" style="font-size:36px;right:40px;bottom:44px">Unverified</div>
     </div>
-    <div class="card rv" style="--d:4;position:relative;overflow:hidden">
+    <div class="card rv" style="--d:4;position:relative;overflow:hidden;padding-bottom:120px">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Run 2 · with rules</h3><span class="mono mute" style="font-size:15px">Summit Athletic Club · seed 7</span></div>
       <div class="metric"><span class="lbl">steps</span><div class="bar-track"><div class="bar-fill" data-w="80%" style="background:var(--lime)"></div></div><span class="val"><span class="count" data-to="8">0</span></span></div>
       <div class="metric"><span class="lbl">duration</span><div class="bar-track"><div class="bar-fill" data-w="79%" style="background:var(--lime)"></div></div><span class="val"><span class="count" data-to="28.1" data-dec="1">0</span>s</span></div>
       <div class="metric"><span class="lbl">cost</span><div class="bar-track"><div class="bar-fill" data-w="77%" style="background:var(--lime)"></div></div><span class="val">$<span class="count" data-to="0.0053" data-dec="4">0</span></span></div>
       <div style="font-size:19px;color:var(--mute);margin-top:12px">Unseen skin. Confirmation <span class="lime mono">SA-46229</span>.</div>
-      <div class="stamp green" id="s7green" style="font-size:40px;right:30px;bottom:60px">Verified</div>
+      <div class="stamp green" id="s7green" style="font-size:36px;right:40px;bottom:44px">Verified</div>
     </div>
   </div>
   <div class="grid rv" style="--d:6;grid-template-columns:1.25fr 1fr;gap:30px;margin-top:24px">

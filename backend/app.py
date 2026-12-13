@@ -94,8 +94,9 @@ def api_approve(body: dict = Body(...)):
         return {"ok": True}
     kind = m["approval"]["kind"]
     if kind == "cancel":
-        _start("cancel", True)
-        core.add_message("On it. Opening a fresh cloud browser…")
+        has_rules = bool(core.store.rules)
+        _start("cancel", has_rules)
+        core.add_message("On it. Opening a fresh cloud browser" + (f" with my playbook ({len(core.store.rules)} rules)…" if has_rules else "…"))
     elif kind == "dispute":
         _start("dispute", True, m["approval"].get("extra"))
         core.add_message("Filing the dispute with your proof packet…")
