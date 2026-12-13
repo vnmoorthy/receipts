@@ -6,7 +6,7 @@ Personal Agents Hackathon · SF · Dec 13 2026 · hosted by Notte, smol machines
 Assets:
 - Deck: `deck/index.html` (open in Chrome, press **F** for fullscreen, use ← → / space / click). Backup: `deck/Receipts.pptx`.
 - Diagram: `docs/architecture.svg` / `.png`. Hero: `docs/hero.svg` / `.png`.
-- Live app: dashboard at the FastAPI root (port 8000, or the public Cloudflare tunnel URL shown in the header).
+- Live app: dashboard at http://localhost:8787 (start with `./run.sh`; the public tunnel URL is printed on start).
 
 Numbers you can say out loud (all measured today, all real):
 

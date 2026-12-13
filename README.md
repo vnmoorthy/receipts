@@ -184,6 +184,7 @@ Then open **http://localhost:8787** and:
 ```bash
 cd frontend && pnpm dev                       # :5173, proxies /api → :8787
 cd backend && ../.venv/bin/python -m pytest -q # portal tests
+scripts/e2e.sh 7                               # live: run 1 → learn → re-skin → run 2
 ```
 
 ## 🗂 Repository layout
