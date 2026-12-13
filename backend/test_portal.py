@@ -50,7 +50,7 @@ def walk_to_confirm(c):
     r = c.get("/portal/manage")
     assert 'href="/portal/cancel/reason"' in r.text and "Upgrade to Elite" in r.text
     r = c.get("/portal/cancel/reason")
-    assert "Why are you leaving" in r.text
+    assert "Tell us why to" in r.text
     r = c.post("/portal/cancel/reason", data={})
     assert "Please tell us why" in r.text
     r = c.post("/portal/cancel/reason", data={"reason": "Too expensive"}, follow_redirects=False)
@@ -66,7 +66,7 @@ def test_decoy_path_pauses():
     c = login(client())
     walk_to_confirm(c)
     r = c.post("/portal/cancel/confirm", data={"choice": "hold"})
-    assert "All done! Your request is complete." in r.text and "on hold" in r.text
+    assert "Your cancellation request is complete." in r.text and "courtesy hold" in r.text
     s = portal.get_state()
     assert s["account"]["status"] == "paused" and s["account"]["next_bill"] == "Mar 13, 2027"
     assert "<strong>Paused</strong>" in c.get("/portal/account").text
