@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" width="1600" height="800" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="g1" cx="78%" cy="20%" r="60%"><stop offset="0" stop-color="#c6ff3d" stop-opacity=".16"/><stop offset="1" stop-color="#c6ff3d" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2" cx="10%" cy="100%" r="60%"><stop offset="0" stop-color="#ff4d4f" stop-opacity=".10"/><stop offset="1" stop-color="#ff4d4f" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".03"/></pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="30" stdDeviation="30" flood-color="#000" flood-opacity=".7"/></filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <linearGradient id="arrow" x1="0" x2="1"><stop offset="0" stop-color="#ff4d4f"/><stop offset="1" stop-color="#c6ff3d"/></linearGradient>
+    <style>
+      .m{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+    </style>
+  </defs>
+  <rect width="1600" height="800" fill="#07080b"/>
+  <rect width="1600" height="800" fill="url(#g1)"/>
+  <rect width="1600" height="800" fill="url(#g2)"/>
+  <rect width="1600" height="800" fill="url(#grid)"/>
+
+  <!-- Left: brand -->
+  <g transform="translate(96,0)">
+    <g transform="translate(0,178)">
+      <path d="M0 0H46V56L38 62L30 56L23 62L15 56L8 62L0 56Z" fill="#c6ff3d"/>
+      <text x="64" y="30" class="m" font-size="18" fill="#c6ff3d" letter-spacing="4">PERSONAL AGENTS HACKATHON · SF</text>
+    </g>
+    <text x="-6" y="370" font-size="168" font-weight="800" fill="#eef1f6" letter-spacing="-7">Receipts</text>
+    <text x="0" y="446" font-size="44" font-weight="600" fill="#8a93a6" letter-spacing="-1">The agent that <tspan fill="#c6ff3d">doesn't trust itself.</tspan></text>
+    <text x="0" y="500" font-size="22" fill="#596173">Cancels zombie subscriptions. An independent microVM auditor</text><text x="0" y="530" font-size="22" fill="#596173">checks the real account. It learns dark patterns from its own traces.</text>
+
+    <!-- chips -->
+    <g transform="translate(0,580)" font-size="18" class="m">
+      <g><rect width="128" height="44" rx="22" fill="#0e1117" stroke="#2a3040"/><circle cx="24" cy="22" r="5" fill="#c6ff3d"/><text x="40" y="28" fill="#eef1f6">Notte</text></g>
+      <g transform="translate(142,0)"><rect width="196" height="44" rx="22" fill="#0e1117" stroke="#2a3040"/><circle cx="24" cy="22" r="5" fill="#c6ff3d"/><text x="40" y="28" fill="#eef1f6">smol machines</text></g>
+      <g transform="translate(352,0)"><rect width="156" height="44" rx="22" fill="#0e1117" stroke="#2a3040"/><circle cx="24" cy="22" r="5" fill="#c6ff3d"/><text x="40" y="28" fill="#eef1f6">traceroot</text></g>
+      <g transform="translate(522,0)"><rect width="132" height="44" rx="22" fill="#0e1117" stroke="#2a3040"/><circle cx="24" cy="22" r="5" fill="#c6ff3d"/><text x="40" y="28" fill="#eef1f6">OpenAI</text></g>
+      <g transform="translate(668,0)"><rect width="130" height="44" rx="22" fill="#0e1117" stroke="#2a3040"/><circle cx="24" cy="22" r="5" fill="#ffb020"/><text x="40" y="28" fill="#eef1f6">Photon</text></g>
+    </g>
+    <text x="0" y="690" class="m" font-size="16" fill="#596173">run 1 → PAUSED (unverified) · run 2 → VERIFIED SA-46229</text>
+  </g>
+
+  <!-- Right: receipts -->
+  <!-- back receipt (run 1, unverified) -->
+  <g transform="translate(905,110) rotate(-8)" filter="url(#shadow)" opacity=".92">
+    <path d="M0 0H330V470L315 482L300 470L285 482L270 470L255 482L240 470L225 482L210 470L195 482L180 470L165 482L150 470L135 482L120 470L105 482L90 470L75 482L60 470L45 482L30 470L15 482L0 470Z" fill="#e8e4d8"/>
+    <g class="m" font-size="15" fill="#2a2a2a">
+      <text x="165" y="44" text-anchor="middle" font-weight="800" font-size="18">IRONTEMPLE FITNESS</text>
+      <text x="165" y="68" text-anchor="middle" fill="#777">run 1 · seed 0 · no rules</text>
+      <line x1="24" y1="88" x2="306" y2="88" stroke="#b9b4a6" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="24" y="120">steps</text><text x="306" y="120" text-anchor="end">7</text>
+      <text x="24" y="148">time</text><text x="306" y="148" text-anchor="end">25.7s</text>
+      <text x="24" y="176">cost</text><text x="306" y="176" text-anchor="end">$0.0031</text>
+      <text x="24" y="204">claim</text><text x="306" y="204" text-anchor="end">"complete"</text>
+      <line x1="24" y1="226" x2="306" y2="226" stroke="#b9b4a6" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="24" y="258" font-weight="800">real status</text><text x="306" y="258" text-anchor="end" font-weight="800">PAUSED</text>
+    </g>
+    <g transform="translate(160,350) rotate(-14)" filter="url(#rough)">
+      <rect x="-140" y="-44" width="280" height="88" rx="12" fill="none" stroke="#ff4d4f" stroke-width="7"/>
+      <text x="0" y="16" text-anchor="middle" class="m" font-size="44" font-weight="900" fill="#ff4d4f" letter-spacing="3">UNVERIFIED</text>
+    </g>
+  </g>
+
+  <!-- front receipt (run 2, verified) -->
+  <g transform="translate(1225,205) rotate(5)" filter="url(#shadow)">
+    <path d="M0 0H340V500L325 512L310 500L295 512L280 500L265 512L250 500L235 512L220 500L205 512L190 500L175 512L160 500L145 512L130 500L115 512L100 500L85 512L70 500L55 512L40 500L25 512L10 500L0 508Z" fill="#f4f1e8"/>
+    <g class="m" font-size="15" fill="#1b1b1b">
+      <text x="170" y="44" text-anchor="middle" font-weight="800" font-size="18">SUMMIT ATHLETIC CLUB</text>
+      <text x="170" y="68" text-anchor="middle" fill="#777">run 2 · seed 7 · 3 rules</text>
+      <line x1="24" y1="88" x2="316" y2="88" stroke="#b9b4a6" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="24" y="120">steps</text><text x="316" y="120" text-anchor="end">8</text>
+      <text x="24" y="148">time</text><text x="316" y="148" text-anchor="end">28.1s</text>
+      <text x="24" y="176">cost</text><text x="316" y="176" text-anchor="end">$0.0053</text>
+      <text x="24" y="204">auditor</text><text x="316" y="204" text-anchor="end">smol · 3.8s</text>
+      <line x1="24" y1="226" x2="316" y2="226" stroke="#b9b4a6" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="24" y="258" font-weight="800">status</text><text x="316" y="258" text-anchor="end" font-weight="800">CANCELLED</text>
+      <text x="24" y="286" font-weight="800">conf #</text><text x="316" y="286" text-anchor="end" font-weight="800">SA-46229</text>
+      <line x1="24" y1="308" x2="316" y2="308" stroke="#b9b4a6" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="24" y="336" fill="#666" font-size="13">sha256 9f3c…e1a7 ← chain</text>
+      <g transform="translate(24,452)" fill="#1b1b1b">
+        <rect x="0" y="0" width="3" height="30"/><rect x="6" y="0" width="1" height="30"/><rect x="10" y="0" width="4" height="30"/><rect x="17" y="0" width="2" height="30"/><rect x="22" y="0" width="1" height="30"/><rect x="26" y="0" width="5" height="30"/><rect x="34" y="0" width="2" height="30"/><rect x="39" y="0" width="1" height="30"/><rect x="43" y="0" width="3" height="30"/><rect x="49" y="0" width="1" height="30"/><rect x="53" y="0" width="4" height="30"/><rect x="60" y="0" width="2" height="30"/><rect x="66" y="0" width="1" height="30"/><rect x="70" y="0" width="3" height="30"/><rect x="77" y="0" width="5" height="30"/><rect x="85" y="0" width="1" height="30"/><rect x="89" y="0" width="2" height="30"/><rect x="95" y="0" width="4" height="30"/><rect x="102" y="0" width="1" height="30"/><rect x="106" y="0" width="3" height="30"/><rect x="113" y="0" width="2" height="30"/><rect x="118" y="0" width="1" height="30"/><rect x="122" y="0" width="5" height="30"/><rect x="130" y="0" width="2" height="30"/><rect x="135" y="0" width="1" height="30"/><rect x="139" y="0" width="3" height="30"/>
+      </g>
+    </g>
+    <g transform="translate(176,400) rotate(-10)" filter="url(#glow)">
+      <rect x="-128" y="-46" width="256" height="92" rx="12" fill="#07080b" fill-opacity=".05" stroke="#c6ff3d" stroke-width="7"/>
+      <text x="0" y="17" text-anchor="middle" class="m" font-size="48" font-weight="900" fill="#c6ff3d" letter-spacing="3" stroke="#3d5a00" stroke-width=".6">VERIFIED</text>
+    </g>
+  </g>
+
+  <!-- transform arrow -->
+  <g transform="translate(1000,700)">
+    <path d="M0 0 C 70 40, 160 40, 230 6" fill="none" stroke="url(#arrow)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M222 -6 L236 4 L220 16" fill="none" stroke="#c6ff3d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="115" y="62" text-anchor="middle" class="m" font-size="14" fill="#8a93a6">learned from its own trace</text>
+  </g>
+</svg>

@@ -1,0 +1,2 @@
+{ "name": "receipts-imessage", "private": true, "type": "module",
+  "dependencies": { "@photon-ai/imessage-kit": "^3.0.0", "better-sqlite3": "^11.0.0" } }

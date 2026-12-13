@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="aL" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c6ff3d"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4d4f"/></marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5ab4ff"/></marker>
+    <marker id="aA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffb020"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93a6"/></marker>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity=".025"/></pattern>
+    <style>
+      .box{fill:#10131a;stroke:#2a3040;stroke-width:1.5}
+      .t{fill:#eef1f6;font-size:21px;font-weight:700}
+      .s{fill:#8a93a6;font-size:15px}
+      .m{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+      .lbl{fill:#8a93a6;font-size:13px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+      .eL{stroke:#c6ff3d;stroke-width:2.2;fill:none}
+      .eR{stroke:#ff4d4f;stroke-width:2.2;fill:none}
+      .eB{stroke:#5ab4ff;stroke-width:2.2;fill:none}
+      .eA{stroke:#ffb020;stroke-width:2.2;fill:none}
+      .eG{stroke:#8a93a6;stroke-width:2;fill:none;stroke-dasharray:6 6}
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="#07080b"/>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+
+  <text x="40" y="44" fill="#eef1f6" font-size="26" font-weight="800">Receipts <tspan fill="#8a93a6" font-weight="500">— architecture</tspan></text>
+  <text x="1560" y="44" text-anchor="end" class="lbl" font-size="14">maker · checker · learner</text>
+
+  <!-- ===== Column A: Dashboard / Phone / Proof -->
+  <rect class="box" x="40" y="90" width="240" height="120" rx="14"/>
+  <text class="t" x="60" y="124">Dashboard</text>
+  <text class="s" x="60" y="148">React · Vite · Tailwind</text>
+  <text class="s" x="60" y="170">subscriptions · savings counter</text>
+  <text class="s" x="60" y="192">embedded live Notte viewer</text>
+
+  <rect class="box" x="40" y="280" width="240" height="110" rx="14" style="stroke:#ffb020"/>
+  <text class="t" x="60" y="314">Photon · iMessage</text>
+  <text class="s" x="60" y="338">approval on your phone</text>
+  <text class="s" x="60" y="360">YES = zero-spend mandate</text>
+
+  <rect class="box" x="40" y="470" width="240" height="120" rx="14" style="stroke:#c6ff3d"/>
+  <text class="t" x="60" y="504">Proof packet</text>
+  <text class="s m" x="60" y="528" font-size="14">SHA-256 hash chain</text>
+  <text class="s" x="60" y="550">steps + auditor verdict</text>
+  <text class="s" x="60" y="572">+ trace id · downloadable</text>
+
+  <!-- ===== Column B: FastAPI -->
+  <rect class="box" x="340" y="90" width="240" height="300" rx="14"/>
+  <text class="t" x="360" y="124">FastAPI</text>
+  <text class="s" x="360" y="148">single server · port 8000</text>
+  <g class="lbl" font-size="13">
+    <text x="360" y="186">GET  /api/events  (SSE)</text>
+    <text x="360" y="208">POST /api/cancel/request</text>
+    <text x="360" y="230">POST /api/approve</text>
+    <text x="360" y="252">POST /api/run</text>
+    <text x="360" y="274">POST /api/learn</text>
+    <text x="360" y="296">POST /api/seed</text>
+    <text x="360" y="318">POST /api/charge-again</text>
+    <text x="360" y="340">GET  /api/proof/{run_id}</text>
+  </g>
+  <text class="s" x="360" y="374">serves /portal/* + /bank/*</text>
+
+  <!-- ===== Column C: Worker group -->
+  <rect x="640" y="70" width="300" height="320" rx="18" fill="none" stroke="#c6ff3d" stroke-dasharray="7 6" stroke-opacity=".7"/>
+  <text x="656" y="96" fill="#c6ff3d" font-size="14" font-weight="700" class="m">WORKER AGENT · MAKER</text>
+  <rect class="box" x="658" y="112" width="264" height="76" rx="12"/>
+  <text class="t" x="676" y="143" font-size="19">Planner</text>
+  <text class="s m" x="676" y="167" font-size="14">gpt-4.1-mini · 1 JSON action/step</text>
+  <rect class="box" x="658" y="200" width="264" height="76" rx="12" style="stroke:#ff4d4f"/>
+  <text class="t" x="676" y="231" font-size="19">Zero-spend guard</text>
+  <text class="s" x="676" y="255" font-size="14">regex · non-LLM · blocks offers</text>
+  <rect class="box" x="658" y="288" width="264" height="84" rx="12"/>
+  <text class="t" x="676" y="319" font-size="19">Vault</text>
+  <text class="s" x="676" y="343" font-size="14">creds injected at runtime</text>
+  <text class="s" x="676" y="362" font-size="14">never shown to the model</text>
+
+  <!-- ===== Column D: Notte browser -->
+  <rect class="box" x="1000" y="90" width="260" height="130" rx="14"/>
+  <text class="t" x="1020" y="124">Notte cloud browser</text>
+  <text class="s m" x="1020" y="150" font-size="14">observe / execute</text>
+  <text class="s" x="1020" y="174">live viewer URL → dashboard</text>
+  <text class="s" x="1020" y="198">fresh session per run</text>
+
+  <!-- ===== Column E: Merchant portal -->
+  <rect class="box" x="1320" y="70" width="240" height="320" rx="14"/>
+  <text class="t" x="1340" y="104">Merchant portal</text>
+  <text class="s" x="1340" y="128">via Cloudflare tunnel</text>
+  <text class="s" x="1340" y="160">seed re-skins brand,</text>
+  <text class="s" x="1340" y="182">labels &amp; layout</text>
+  <rect x="1340" y="204" width="200" height="60" rx="10" fill="#1a1410" stroke="#ffb020" stroke-opacity=".6"/>
+  <text x="1352" y="228" fill="#ffb020" font-size="14" font-weight="700">dark patterns</text>
+  <text x="1352" y="250" class="lbl">retention offer · pause</text>
+  <rect x="1340" y="278" width="200" height="94" rx="10" fill="#0b0f0a" stroke="#c6ff3d" stroke-opacity=".5"/>
+  <text x="1352" y="302" fill="#c6ff3d" font-size="14" font-weight="700">account page</text>
+  <text x="1352" y="324" class="lbl">Membership status:</text>
+  <text x="1352" y="344" class="lbl">active | paused |</text>
+  <text x="1352" y="362" class="lbl">cancelled</text>
+
+  <!-- ===== Row 2: Playbook / Auditor / Bank -->
+  <rect class="box" x="640" y="470" width="300" height="110" rx="14" style="stroke:#5ab4ff"/>
+  <text class="t" x="660" y="504">Playbook</text>
+  <text class="s" x="660" y="528">named, site-agnostic rules</text>
+  <text class="lbl" x="660" y="552">avoid-retention-pause-substitutes</text>
+  <text class="lbl" x="660" y="570">verify-real-account-status-…</text>
+
+  <rect x="1000" y="450" width="260" height="150" rx="18" fill="#140c0d" stroke="#ff4d4f" stroke-dasharray="7 6"/>
+  <text x="1016" y="476" fill="#ff4d4f" font-size="14" font-weight="700" class="m">AUDITOR · CHECKER</text>
+  <text class="t" x="1016" y="506" font-size="19">smol microVM</text>
+  <text class="s m" x="1016" y="528" font-size="13">python:3.12-alpine · ~3.8s</text>
+  <rect x="1016" y="540" width="228" height="48" rx="10" class="box"/>
+  <text class="s" x="1030" y="560" font-size="14" fill="#eef1f6">Notte scrape (separate)</text>
+  <text class="lbl" x="1030" y="579">regex verdict · no LLM</text>
+
+  <rect class="box" x="1320" y="470" width="240" height="110" rx="14" style="stroke:#ffb020"/>
+  <text class="t" x="1340" y="504">Bank portal</text>
+  <text class="s" x="1340" y="528">merchant bills again →</text>
+  <text class="s" x="1340" y="550">dispute filed with proof</text>
+  <text class="lbl" x="1340" y="570">confirmation D-xxxx</text>
+
+  <!-- ===== Row 3: traceroot / rule writer -->
+  <rect class="box" x="640" y="690" width="300" height="110" rx="14" style="stroke:#5ab4ff"/>
+  <text class="t" x="660" y="724">traceroot</text>
+  <text class="s" x="660" y="748">every step = a span (spans in)</text>
+  <text class="s" x="660" y="770">public API read-back (spans out)</text>
+
+  <rect class="box" x="1000" y="690" width="260" height="110" rx="14" style="stroke:#5ab4ff"/>
+  <text class="t" x="1020" y="724">Rule writer</text>
+  <text class="s m" x="1020" y="748" font-size="14">gpt-5.4 · once, offline</text>
+  <text class="s" x="1020" y="770">each rule cites span ids</text>
+
+  <!-- ===== Edges -->
+  <!-- dashboard <-> api -->
+  <path class="eL" d="M280 132 H336" marker-end="url(#aL)"/>
+  <path class="eL" d="M340 172 H284" marker-end="url(#aL)"/>
+  <text class="lbl" x="288" y="124">REST</text><text class="lbl" x="290" y="190">SSE</text>
+  <!-- phone <-> api -->
+  <path class="eA" d="M280 320 H336" marker-end="url(#aA)"/>
+  <path class="eA" d="M340 356 H284" marker-end="url(#aA)"/>
+  <text class="lbl" x="288" y="312">YES</text>
+  <!-- api -> worker -->
+  <path class="eL" d="M580 150 H654" marker-end="url(#aL)"/>
+  <text class="lbl" x="594" y="142">run</text>
+  <!-- worker -> notte -->
+  <path class="eL" d="M922 150 H996" marker-end="url(#aL)"/>
+  <text class="lbl" x="946" y="140" font-size="11">exec</text>
+  <path class="eL" d="M1000 196 H926" marker-end="url(#aL)" stroke-opacity=".55"/>
+  <text class="lbl" x="946" y="214" font-size="11">obs</text>
+  <!-- notte -> merchant -->
+  <path class="eL" d="M1260 150 H1316" marker-end="url(#aL)"/>
+  <!-- api -> proof -->
+  <path class="eL" d="M400 390 V530 H284" marker-end="url(#aL)"/>
+  <text class="lbl" x="296" y="522">packet</text>
+  <!-- playbook -> worker -->
+  <path class="eB" d="M790 470 V394" marker-end="url(#aB)"/>
+  <text class="lbl" x="800" y="458" fill="#5ab4ff">next run</text>
+  <!-- worker -> traceroot (spans) -->
+  <path class="eB" d="M640 340 H612 V745 H636" marker-end="url(#aB)"/>
+  <text class="lbl" x="560" y="680" fill="#5ab4ff">spans</text>
+  <!-- traceroot -> rule writer -->
+  <path class="eB" d="M940 745 H996" marker-end="url(#aB)"/>
+  <text class="lbl" x="946" y="734" fill="#5ab4ff" font-size="11">22</text>
+  <!-- rule writer -> playbook -->
+  <path class="eB" d="M1130 690 V650 H970 V525 H944" marker-end="url(#aB)"/>
+  <text class="lbl" x="1140" y="672" fill="#5ab4ff">3 rules</text>
+  <!-- api -> auditor (claim) -->
+    <!-- auditor -> account page -->
+  <path class="eR" d="M1260 500 H1290 V325 H1336" marker-end="url(#aR)"/>
+  <text class="lbl" x="1266" y="420" fill="#ff4d4f" transform="rotate(-90 1282 420)">scrape</text>
+  <!-- auditor verdict -> api -->
+  <path class="eR" d="M1060 600 V632 H470 V394" marker-end="url(#aR)"/>
+  <text class="lbl" x="480" y="624" fill="#ff4d4f">verdict: VERIFIED / UNVERIFIED · confirmation</text>
+  <!-- api triggers auditor after claim -->
+  <path class="eR" d="M540 390 V430 H1130 V446" marker-end="url(#aR)" stroke-dasharray="6 5"/>
+  <text class="lbl" x="1000" y="422" fill="#ff4d4f">on CLAIM → audit</text>
+  <!-- proof -> bank dispute -->
+  <path class="eA" d="M160 590 V860 H1440 V584" marker-end="url(#aA)" stroke-dasharray="6 5"/>
+  <text class="lbl" x="180" y="852" fill="#ffb020">dispute run (after YES): worker files on bank portal via Notte, proof packet attached</text>
+
+  <!-- ===== Legend -->
+  <g transform="translate(40,915)">
+    <rect width="1520" height="56" rx="12" fill="#0d0f14" stroke="#1f2430"/>
+    <line x1="24" y1="28" x2="64" y2="28" class="eL"/><text x="74" y="33" class="s">action path</text>
+    <line x1="220" y1="28" x2="260" y2="28" class="eR"/><text x="270" y="33" class="s">independent audit</text>
+    <line x1="450" y1="28" x2="490" y2="28" class="eB"/><text x="500" y="33" class="s">trace → learn → playbook</text>
+    <line x1="730" y1="28" x2="770" y2="28" class="eA"/><text x="780" y="33" class="s">human approval · dispute</text>
+    <text x="1496" y="33" text-anchor="end" class="lbl">Run 1 seed 0: UNVERIFIED (paused) · Run 2 seed 7: VERIFIED SA-46229</text>
+  </g>
+</svg>
