@@ -30,6 +30,8 @@ Personal agents are great at **claiming** they finished a task. The web is full 
 **Receipts** is a personal agent built around one rule: **a claim isn't a result.**
 
 <div align="center">
+<img src="docs/demo.gif" alt="Run 1 caught lying (UNVERIFIED: paused) → learns from its trace → Run 2 VERIFIED on an unseen site" width="100%"/>
+<sub>A real run, recorded live: caught lying → learns from its own trace → verified on a site it has never seen.</sub><br/><br/>
 <img src="docs/screenshot.png" alt="Receipts mission control" width="100%"/>
 <sub>Mission control: live Notte browser, agent trace with fired rules, self-written playbook, auditor stamps, evals, and the approval phone.</sub>
 </div>
