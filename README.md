@@ -45,6 +45,7 @@ Personal agents are great at **claiming** they finished a task. The web is full 
 | 🔍 **Never grades its own homework** | When the worker says "done", an **independent auditor** boots a **smol microVM** (about 1–4 s), opens a *separate* Notte session on the real account page, and checks the status with code, not an LLM. Paused ≠ cancelled. |
 | 🧠 **Learns from its own traces** | Every step is a **traceroot** span. When the auditor says *UNVERIFIED*, the rule writer (gpt-5.4) pulls the run's spans back from traceroot, finds the step where it was fooled, and writes **named, site-agnostic dark-pattern rules** that cite span ids. |
 | 🎲 **Proves it generalised** | A judge picks a seed and the portal is **re-skinned**: new brand, new labels, new button order, modal or inline. Run 2 uses the playbook on a site it has never seen. |
+| 🤖 **Survives an adversary AI** | **Adversary mode**: a second model (gpt-5.4) reads the agent's playbook and **invents a brand-new dark pattern built to beat it**: new deceptive copy, fine print and layout, generated live. The agent has to win against a trap that didn't exist a minute ago. That's self-play for consumer protection. |
 | 🔏 **Keeps receipts** | Each verified cancellation produces a **tamper-evident proof packet**: a SHA-256 hash chain over every step plus the auditor's verdict, the trace id and the Notte session id. |
 | ⚖️ **Fights back** | If the merchant bills you again, Receipts asks once and then **files a dispute** on your bank portal, with the proof attached. |
 
@@ -57,6 +58,7 @@ Measured live on the demo portal. These numbers are real runs, not hard-coded.
 | 1 | none | IronTemple Fitness (seed 0) | 7 | 25.7 s | $0.0031 | "cancellation is complete" | **paused** | ❌ UNVERIFIED |
 | learn | — | 22 spans read back from traceroot | — | ~15 s | — | 3 rules written | — | 📚 |
 | 2 | 3 learned | **Summit Athletic Club (seed 7, never seen)** | 8 | 28.1 s | $0.0053 | "cancelled, SA-46229" | **cancelled, SA-46229** | ✅ VERIFIED |
+| adversary | 3 learned | **AI-invented trap** "Northforge Fitness": `Complete My Cancellation` = hold, real path hidden in "See membership closure options" | 10 | 69.3 s | $0.0068 | "cancelled, IT-48213" | **cancelled** | ✅ VERIFIED |
 | dispute | — | Northwind Bank | 6 | 19.6 s | $0.004 | "dispute filed" | **D-7731 filed** | ✅ VERIFIED |
 
 Rules it wrote for itself after run 1:
@@ -191,8 +193,9 @@ Then open **http://localhost:8787** and:
 2. Press **Learn from trace**. Rules appear in the Playbook, each citing the traceroot span ids it came from.
 3. Type any seed and press **Re-skin**. The portal becomes a different brand with different labels and layout.
 4. Press **Run 2 · with rules**. Rule chips fire as traps appear, and the auditor stamps **VERIFIED** with a confirmation number. The savings counter ticks.
-5. Press **Charge me again**, then **YES**. The agent files a dispute on the bank portal with the proof packet.
-6. Delete a rule from the Playbook and the agent gets fooled again. The learning is real.
+5. Press **Adversary · invent a trap**. An AI reads the playbook and redesigns the cancel flow to beat it. Run again and watch who wins.
+6. Press **Charge me again**, then **YES**. The agent files a dispute on the bank portal with the proof packet.
+7. Delete a rule from the Playbook and the agent gets fooled again. The learning is real.
 
 ### Real iMessage approvals (Photon)
 
