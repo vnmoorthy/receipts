@@ -383,6 +383,17 @@ def notte():
     return _notte_client
 
 
+_last_session: dict = {"id": None}
+
+
+def stop_session_id(sid):
+    if sid and not os.getenv("RECEIPTS_IN_VM"):
+        try:
+            notte().sessions.stop(session_id=sid)
+        except Exception:
+            pass
+
+
 def _stop_active():
     global _active_session
     if _active_session is not None:
@@ -447,10 +458,17 @@ TASKS = {
 }
 
 
-@observe(name="receipts_run", type="agent")
 def execute_run(run: dict, extra: dict):
-    global _active_session
     t0 = time.time()
+    if not run_worker_in_vm(run, extra):
+        run["worker"] = {"backend": "host"}
+        worker_loop(run, extra, t0)
+    audit_and_finish(run, t0)
+
+
+@observe(name="receipts_run", type="agent")
+def worker_loop(run: dict, extra: dict, t0: float):
+    global _active_session
     rules = list(store.rules) if run["use_rules"] else []
     url = public_url()
     task = TASKS[run["kind"]].format(url=url, **extra)
@@ -461,6 +479,7 @@ def execute_run(run: dict, extra: dict):
     log(f"{run['kind']} run {run['id']} · seed {run['seed']} · rules {'ON (' + str(len(rules)) + ')' if run['use_rules'] else 'OFF'}")
 
     _stop_active()
+    stop_session_id(_last_session.get("id"))
     session = notte().Session(idle_timeout_minutes=8, max_duration_minutes=20, viewport_width=1280, viewport_height=800)
     session.start()
     _active_session = session
@@ -468,6 +487,7 @@ def execute_run(run: dict, extra: dict):
         vurl = session.status().viewer_url
     except Exception:
         vurl = None
+    _last_session["id"] = session.session_id
     update_run(run, session_id=session.session_id, viewer_url=vurl)
     start_url = f"{url}/portal/login" if run["kind"] == "cancel" else f"{url}/bank/"
     for attempt in range(4):
@@ -497,9 +517,37 @@ def execute_run(run: dict, extra: dict):
     if run["steps"] and run["steps"][-1]["action"] == "done":
         update_run(run, status="claimed_success", claim=claim or "done")
     else:
-        update_run(run, status="claimed_success" if False else "auditing", claim=claim or "ran out of steps")
+        update_run(run, status="auditing", claim=claim or "ran out of steps")
     trace_flush()
 
+
+def resolve_trace_url(run: dict):
+    """Swap the generic traceroot link for this run's own replayable trace page (once ingested)."""
+    tid = run.get("trace_id")
+    if not (TRACE_ON and tid):
+        return
+
+    def _go():
+        H = {"Authorization": f"Bearer {os.environ['TRACEROOT_API_KEY']}"}
+        for _ in range(10):
+            try:
+                r = httpx.get(f"{TRACEROOT_HOST}/api/v1/public/traces/{tid}", headers=H, params={"fields": "core"}, timeout=10)
+                if r.status_code == 200:
+                    d = r.json()
+                    d = d.get("data", d)
+                    if d.get("trace_url"):
+                        update_run(run, trace_url=d["trace_url"])
+                        return
+            except Exception:
+                pass
+            time.sleep(3)
+
+    threading.Thread(target=_go, daemon=True).start()
+
+
+def audit_and_finish(run: dict, t0: float):
+    claim = run.get("claim")
+    resolve_trace_url(run)
     # ---- independent audit: never trust the worker's claim
     bus.publish("audit_started", {"run_id": run["id"]})
     update_run(run, status="auditing")
@@ -844,3 +892,133 @@ def adversary() -> dict:
                 f"('{spec.get('pattern_name')}'). Want me to try it?")
     push_state()
     return spec
+
+
+# ---------------------------------------------------------------- worker agent inside a smol microVM
+WORKER_IMAGE = os.getenv("RECEIPTS_WORKER_IMAGE", "python:3.12-slim")
+WORKER_DEPS = ["notte-sdk==1.10.35", "openai>=1.75", "traceroot>=0.5.2", "fastapi>=0.115", "httpx", "python-multipart"]
+_wwarm: dict = {"vms": [], "booting": 0, "lock": threading.Lock()}
+WORKER_POOL = int(os.getenv("RECEIPTS_WORKER_POOL", "2"))
+
+
+def worker_vm_enabled() -> bool:
+    return os.getenv("RECEIPTS_WORKER", "smol") == "smol" and not os.getenv("RECEIPTS_IN_VM")
+
+
+def prewarm_worker():
+    """Boot a fresh microVM and install the agent runtime in it, so the next run starts instantly."""
+    if not worker_vm_enabled():
+        return
+    with _wwarm["lock"]:
+        need = WORKER_POOL - len(_wwarm["vms"]) - _wwarm["booting"]
+        _wwarm["booting"] += max(0, need)
+    for i in range(max(0, need)):
+        threading.Thread(target=_prewarm_one, args=(i * 8,), daemon=True).start()
+
+
+def _prewarm_one(delay: float = 0):
+    if True:
+        time.sleep(delay)
+        try:
+            from smol import Machine, MachineConfig, ResourceSpec, ConnectOptions, ExecOptions
+            t0 = time.time()
+            m = Machine.create(MachineConfig(image=WORKER_IMAGE, resources=ResourceSpec(cpus=2, memory_mb=1536, network=True)),
+                               ConnectOptions(target="local"))
+            boot = int((time.time() - t0) * 1000)
+            r = m.exec(["pip", "install", "-q", "--disable-pip-version-check", "--root-user-action=ignore", *WORKER_DEPS],
+                       ExecOptions(timeout=420))
+            if r.exit_code != 0:
+                log(f"worker VM dependency install failed: {(r.stderr or '')[-200:]}", "warn")
+                m.delete()
+                return
+            with _wwarm["lock"]:
+                _wwarm["vms"].append((m, boot))
+            log(f"worker microVM {getattr(m, 'name', 'smol')} ready: booted in {boot} ms, agent runtime installed in {int(time.time() - t0)} s")
+        except Exception as e:
+            log(f"worker microVM prewarm failed: {str(e)[:160]}", "warn")
+        finally:
+            with _wwarm["lock"]:
+                _wwarm["booting"] -= 1
+
+
+def run_worker_in_vm(run: dict, extra: dict) -> bool:
+    """Run the worker loop inside a fresh smol microVM. Returns False (caller falls back to host) if no VM is ready."""
+    if not worker_vm_enabled():
+        return False
+    for _ in range(int(os.getenv("RECEIPTS_WORKER_WAIT_S", "45")) * 2):  # a standby VM may still be installing
+        if _wwarm["vms"] or not _wwarm["booting"]:
+            break
+        time.sleep(0.5)
+    with _wwarm["lock"]:
+        m, wboot = _wwarm["vms"].pop(0) if _wwarm["vms"] else (None, None)
+    if m is None:
+        log("no worker microVM ready; running the worker on the host this time", "warn")
+        prewarm_worker()
+        return False
+    vm_id = getattr(m, "name", None) or "smol-vm"
+    run["worker"] = {"backend": "smol", "vm_id": vm_id, "boot_ms": wboot}
+    update_run(run)
+    log(f"worker agent launching inside smol microVM {vm_id}")
+    stop_session_id(_last_session.get("id"))
+    ok = False
+    try:
+        from smol import ExecOptions
+        for f in ("core.py", "portal.py", "vm_worker.py"):
+            m.write_file(f"/workspace/backend/{f}", (ROOT / f).read_text())
+        payload = {"run": public_run(run), "extra": extra, "rules": list(store.rules)}
+        m.write_file("/workspace/backend/payload.json", json.dumps(payload, default=str))
+        env = {k: os.environ[k] for k in ("OPENAI_API_KEY", "NOTTE_API_KEY", "TRACEROOT_API_KEY", "TRACEROOT_HOST_URL",
+                                          "RECEIPTS_MODEL", "RECEIPTS_MAX_STEPS") if os.environ.get(k)}
+        env["PUBLIC_URL"] = public_url()
+        env["TRACEROOT_GIT_REPO"] = "vnmoorthy/receipts"
+        env["TRACEROOT_GIT_REF"] = "main"
+        buf = ""
+        for ev in m.exec_stream(["python", "-u", "vm_worker.py"], ExecOptions(env=env, workdir="/workspace/backend", timeout=600)):
+            if ev.get("kind") == "stdout":
+                buf += ev.get("data", "")
+                while "\n" in buf:
+                    line, buf = buf.split("\n", 1)
+                    if line.startswith("EVT "):
+                        ok = _relay_vm_event(run, json.loads(line[4:])) or ok
+            elif ev.get("kind") == "stderr":
+                err = ev.get("data", "").strip()
+                if "Traceback" in err or "Error" in err:
+                    log(f"[vm] {err[-200:]}", "warn")
+            elif ev.get("kind") in ("exit", "error"):
+                break
+    except Exception as e:
+        log(f"worker microVM failed: {str(e)[:160]}", "warn")
+    finally:
+        try:
+            m.delete()
+        except Exception:
+            pass
+        prewarm_worker()
+    if not ok and not run["steps"]:
+        log("worker microVM produced no steps; falling back to host", "warn")
+        run["worker"] = {"backend": "host"}
+        return False
+    return True
+
+
+def _relay_vm_event(run: dict, ev: dict) -> bool:
+    t, d = ev.get("type"), ev.get("data")
+    if t == "step":
+        step = d.get("step", {})
+        if not any(s.get("n") == step.get("n") for s in run["steps"]):
+            run["steps"].append(step)
+            bus.publish("step", {"run_id": run["id"], "step": step})
+    elif t == "run_updated":
+        for k in ("status", "trace_id", "trace_url", "task", "session_id", "viewer_url", "metrics", "claim"):
+            if k in d and d[k] is not None:
+                run[k] = d[k]
+        if d.get("session_id"):
+            _last_session["id"] = d["session_id"]
+        update_run(run)
+    elif t == "log":
+        log(f"[vm] {d.get('text', '')}", d.get("level", "info"))
+    elif t == "pages":
+        run["_pages"] = d or {}
+    elif t == "worker_done":
+        return True
+    return False

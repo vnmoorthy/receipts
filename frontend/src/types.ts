@@ -38,6 +38,7 @@ export type RunStatus = 'queued' | 'running' | 'claimed_success' | 'auditing' | 
 
 export interface Run {
   id: string
+  worker?: { backend: 'smol' | 'host'; vm_id?: string; boot_ms?: number }
   kind: 'cancel' | 'dispute'
   use_rules: boolean
   seed: number

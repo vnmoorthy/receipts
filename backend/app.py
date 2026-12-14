@@ -23,6 +23,7 @@ async def _startup():
     core.bus.loop = asyncio.get_running_loop()
     core.start_imessage_sidecar()
     core.prewarm_auditor()
+    core.prewarm_worker()
 
 
 @app.on_event("shutdown")

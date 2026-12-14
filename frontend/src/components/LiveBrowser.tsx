@@ -32,6 +32,11 @@ export function LiveBrowser({ run }: { run: Run | null }) {
         ) : run?.viewer_url ? (
           <Chip>Notte session</Chip>
         ) : null}
+        {run?.worker?.backend === 'smol' && (
+          <span title="The worker agent itself is running inside this hardware-isolated smol microVM" className="flex items-center gap-1.5 rounded-[2px] bg-holo/10 border border-holo/50 px-2 h-6 font-mono text-[10.5px] font-bold tracking-[0.12em] text-holo shadow-[0_0_14px_-4px_rgba(94,246,255,0.8)] whitespace-nowrap">
+            <span className="size-1.5 rounded-full bg-holo pulse-dot" /> AGENT IN {run.worker.vm_id?.toUpperCase()}
+          </span>
+        )}
         {run && (
           <Chip tone={run.use_rules ? 'lime' : 'grey'} mono>
             {run.kind} · rules {run.use_rules ? 'on' : 'off'}
