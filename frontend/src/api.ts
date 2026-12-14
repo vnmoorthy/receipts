@@ -18,6 +18,14 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
   return (text ? JSON.parse(text) : null) as T
 }
 
+export type AdversarySpec = {
+  pattern_name?: string
+  brand?: string
+  labels?: { decoy?: string; real_link?: string; [k: string]: string | undefined }
+  fine_print?: string
+  why_it_might_work?: string
+}
+
 export const api = {
   state: () => req<State>('GET', '/api/state'),
   cancelRequest: (sub_id: string) => req('POST', '/api/cancel/request', { sub_id }),
@@ -28,4 +36,5 @@ export const api = {
   seed: (seed: number) => req<State>('POST', '/api/seed', { seed }),
   reset: (hard = false) => req<State>('POST', '/api/reset', { hard }),
   chargeAgain: () => req('POST', '/api/charge-again'),
+  adversary: () => req<{ spec: AdversarySpec; state: State }>('POST', '/api/adversary'),
 }

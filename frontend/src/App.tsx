@@ -3,6 +3,7 @@ import { Loader2, WifiOff } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from './api'
 import { Evals } from './components/Evals'
+import { Backdrop, Boot, Overlays } from './components/Fx'
 import { LiveBrowser } from './components/LiveBrowser'
 import { MoneyCard } from './components/MoneyCard'
 import { Phone } from './components/Phone'
@@ -45,7 +46,8 @@ export default function App() {
   }, [runs])
 
   return (
-    <div className="h-full flex flex-col bg-grid noise relative">
+    <div className="h-full flex flex-col space-bg relative">
+      <Backdrop />
       <TopBar
         state={state}
         sse={sse}
@@ -68,7 +70,7 @@ export default function App() {
             className="shrink-0 overflow-hidden relative z-10"
           >
             <div className="flex items-center justify-center gap-2 h-9 bg-danger/12 border-b border-danger/30 text-danger text-[12.5px] font-medium">
-              <WifiOff className="size-4" /> Backend offline — retrying
+              <WifiOff className="size-4" /> <span className="font-mono uppercase tracking-[0.15em]">Backend offline — retrying</span>
               <Loader2 className="size-3.5 animate-spin" />
             </div>
           </motion.div>
@@ -76,7 +78,7 @@ export default function App() {
       </AnimatePresence>
 
       {!state ? (
-        <div className="flex-1 grid place-items-center text-white/40 text-[13px]">
+        <div className="flex-1 grid place-items-center text-holo/70 font-mono uppercase tracking-[0.2em] text-[12px] relative z-[2]">
           <div className="flex items-center gap-2">
             <Loader2 className="size-4 animate-spin" /> Connecting to Receipts backend…
           </div>
@@ -109,6 +111,8 @@ export default function App() {
       )}
 
       <Ticker logs={logs} />
+      <Overlays />
+      <Boot />
     </div>
   )
 }

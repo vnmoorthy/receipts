@@ -30,6 +30,7 @@ export function Subscriptions({
     .reduce((a, s) => a + (s.cadence === 'yr' ? s.amount / 12 : s.amount), 0)
   return (
     <Panel
+      code="01"
       title="Subscriptions"
       icon={<CreditCard className="size-3.5" />}
       right={subs.length > 0 && <span className="text-[11px] font-mono text-white/40">{fmtMoney(monthly)}/mo</span>}

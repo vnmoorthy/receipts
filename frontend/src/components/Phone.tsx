@@ -23,7 +23,7 @@ export function Phone({
 
   return (
     <div className="flex-1 min-h-[260px] flex justify-center">
-      <div className="relative h-full w-full max-w-[300px] rounded-[38px] p-[7px] bg-gradient-to-b from-[#2a2d35] to-[#15171c] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+      <div className="relative h-full w-full max-w-[300px] rounded-[38px] p-[7px] bg-gradient-to-b from-[#1d2a33] to-[#0c1116] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8),0_0_28px_-8px_rgba(94,246,255,0.45),inset_0_0_0_1px_rgba(94,246,255,0.35),inset_0_1px_0_rgba(94,246,255,0.6)]">
         <div className="relative h-full w-full rounded-[32px] bg-black overflow-hidden flex flex-col">
           {/* status bar */}
           <div className="flex items-center justify-between px-6 pt-2.5 pb-1 text-[10.5px] font-semibold text-white/90 shrink-0">

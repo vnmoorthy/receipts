@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { BookOpen, Download, ExternalLink, ListTree, ShieldBan } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Run, Step } from '../types'
-import { Chip, Empty, Panel, cx, fmtDur } from './ui'
+import { Chip, Decrypt, Empty, Panel, cx, fmtDur } from './ui'
 
 export const statusTone = {
   queued: 'grey',
@@ -38,6 +38,7 @@ export function Timeline({
 
   return (
     <Panel
+      code="03"
       title="Agent trace"
       icon={<ListTree className="size-3.5" />}
       className="flex-1"
@@ -49,8 +50,8 @@ export function Timeline({
               key={r.id}
               onClick={() => onSelect(r.id)}
               className={cx(
-                'shrink-0 h-6 px-2 rounded-md text-[11px] font-medium border transition-colors cursor-pointer flex items-center gap-1.5',
-                r.id === run?.id ? 'border-white/25 bg-white/10 text-white' : 'border-white/[0.07] text-white/45 hover:text-white/80',
+                'shrink-0 h-6 px-2 rounded-[2px] font-mono text-[11px] font-medium border transition-colors cursor-pointer flex items-center gap-1.5',
+                r.id === run?.id ? 'border-holo/60 bg-holo/10 text-holo shadow-[0_0_12px_-3px_rgba(94,246,255,0.6)]' : 'border-holo/[0.12] text-white/50 hover:text-holo',
               )}
             >
               <span
@@ -58,7 +59,7 @@ export function Timeline({
                   'size-1.5 rounded-full',
                   r.status === 'verified' && 'bg-lime',
                   (r.status === 'unverified' || r.status === 'failed') && 'bg-danger',
-                  (r.status === 'running' || r.status === 'queued') && 'bg-sky-400 pulse-dot',
+                  (r.status === 'running' || r.status === 'queued') && 'bg-holo pulse-dot',
                   (r.status === 'claimed_success' || r.status === 'auditing') && 'bg-amber pulse-dot',
                 )}
               />
@@ -123,8 +124,8 @@ export function Timeline({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <span className="flex items-baseline gap-1">
-      <span className="font-mono font-medium text-white/85">{value}</span>
-      <span className="text-white/35">{label}</span>
+      <span className="font-mono font-medium text-holo text-glow-holo">{value}</span>
+      <span className="font-mono uppercase text-[10px] tracking-wider text-white/40">{label}</span>
     </span>
   )
 }
@@ -134,17 +135,17 @@ function StepRow({ s }: { s: Step }) {
   return (
     <motion.li
       layout="position"
-      initial={{ opacity: 0, y: 8, backgroundColor: 'rgba(198,255,61,0.06)' }}
-      animate={{ opacity: 1, y: 0, backgroundColor: 'rgba(0,0,0,0)' }}
+      initial={{ opacity: 0, x: -8, backgroundColor: 'rgba(94,246,255,0.10)' }}
+      animate={{ opacity: 1, x: 0, backgroundColor: 'rgba(0,0,0,0)' }}
       transition={{ duration: 0.45 }}
       onClick={() => setOpen((o) => !o)}
-      className="group grid grid-cols-[28px_1fr] gap-x-2 px-4 py-1.5 cursor-pointer hover:bg-white/[0.025]"
+      className="group grid grid-cols-[28px_1fr] gap-x-2 px-4 py-1.5 cursor-pointer border-b border-holo/[0.05] hover:bg-holo/[0.04]"
     >
       <div className="pt-0.5 flex flex-col items-center">
         <span
           className={cx(
-            'size-5 rounded-md grid place-items-center text-[10px] font-mono font-semibold',
-            s.ok ? 'bg-white/[0.06] text-white/60' : 'bg-danger/15 text-danger',
+            'size-5 rounded-[2px] grid place-items-center text-[10px] font-mono font-semibold border',
+            s.ok ? 'bg-holo/[0.06] border-holo/20 text-holo/80' : 'bg-danger/15 border-danger/40 text-danger',
           )}
         >
           {s.n}
@@ -152,24 +153,25 @@ function StepRow({ s }: { s: Step }) {
       </div>
       <div className="min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-sky-300 bg-sky-400/10 rounded px-1.5 py-0.5 shrink-0">
-            {s.action}
+          <span className="font-mono text-[11px] text-holo/50 shrink-0">&gt;</span>
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-holo bg-holo/10 border border-holo/20 rounded-[2px] px-1.5 py-0.5 shrink-0 text-glow-holo">
+            <Decrypt text={s.action} duration={380} />
           </span>
-          {s.target && <span className="font-mono text-[11.5px] text-white/75 truncate">{s.target}</span>}
+          {s.target && <Decrypt text={s.target} duration={650} className="font-mono text-[11.5px] text-white/85 truncate" />}
           {s.rule_fired && (
-            <Chip tone="lime" mono className="shrink-0">
+            <Chip tone="lime" mono className="shrink-0 shadow-[0_0_14px_-2px_rgba(198,255,61,0.6)] text-glow-lime">
               RULE: {s.rule_fired}
             </Chip>
           )}
           {s.guard && (
-            <Chip tone="amber" mono className="shrink-0 max-w-[260px]">
+            <Chip tone="amber" mono className="shrink-0 max-w-[260px] hazard shadow-[0_0_14px_-3px_rgba(255,176,32,0.6)]">
               <ShieldBan className="size-3 shrink-0" /> <span className="truncate">GUARD BLOCKED: {s.guard}</span>
             </Chip>
           )}
           {s.span_id && <span className="ml-auto pl-2 font-mono text-[9.5px] text-white/25 shrink-0">{s.span_id}</span>}
         </div>
         {s.thought && (
-          <div className={cx('mt-0.5 text-[12px] leading-snug text-white/45', open ? 'whitespace-pre-wrap' : 'truncate')}>{s.thought}</div>
+          <div className={cx('mt-0.5 font-mono text-[11.5px] leading-snug text-white/55', open ? 'whitespace-pre-wrap' : 'truncate')}>{s.thought}</div>
         )}
         {open && s.url && <div className="mt-0.5 text-[10.5px] font-mono text-white/30 truncate">{s.url}</div>}
       </div>

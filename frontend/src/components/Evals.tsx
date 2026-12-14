@@ -21,6 +21,7 @@ export function Evals({
   }
   return (
     <Panel
+      code="06"
       title="Evals"
       icon={<FlaskConical className="size-3.5" />}
       className="shrink-0 max-h-[34%]"
