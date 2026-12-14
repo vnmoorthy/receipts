@@ -163,6 +163,14 @@ def api_seed(body: dict = Body(...)):
     return core.get_state()
 
 
+@app.post("/api/adversary")
+def api_adversary():
+    if core.store.current_run_id:
+        raise HTTPException(409, "a run is in progress")
+    spec = core.adversary()
+    return {"spec": spec, "state": core.get_state()}
+
+
 @app.post("/api/reset")
 def api_reset(body: dict = Body(default={})):
     if core.store.current_run_id:

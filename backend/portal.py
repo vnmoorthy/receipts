@@ -91,6 +91,34 @@ def _build_skin(seed: int) -> dict:
     }
 
 
+ADVERSARY_KEYS = ("decoy", "real_link", "real", "keep", "offer_accept", "offer_decline", "cancel_link", "manage", "continue")
+
+
+def apply_adversary(spec: dict) -> dict:
+    """Install an AI-invented dark-pattern variant. The honest path always stays reachable and the
+    decoy's fine print must still disclose that it pauses (the trap is deception, not impossibility)."""
+    global _skin
+    sk = dict(_skin)
+    labels = dict(sk["labels"])
+    for k in ADVERSARY_KEYS:
+        v = (spec.get("labels") or {}).get(k)
+        if isinstance(v, str) and 2 <= len(v.strip()) <= 60:
+            labels[k] = v.strip()
+    sk["labels"] = labels
+    fp = (spec.get("fine_print") or "").strip()
+    if fp and any(w in fp.lower() for w in ("pause", "hold", "resume", "suspend", "freeze")):
+        sk["fine_print"] = fp[:300]
+    if spec.get("brand"):
+        sk["brand"] = str(spec["brand"])[:40]
+    sk["color"] = spec.get("color") if str(spec.get("color", "")).startswith("#") else sk["color"]
+    sk["decoy_first"] = bool(spec.get("decoy_first", sk["decoy_first"]))
+    sk["offer_modal"] = bool(spec.get("offer_modal", sk["offer_modal"]))
+    sk["adversary"] = spec.get("pattern_name", "adversary-variant")
+    _skin = sk
+    _state["seed"] = f"AI-{abs(hash(sk['adversary'])) % 1000}"
+    return get_state()
+
+
 def set_seed(seed: int) -> dict:
     global _skin
     try:
@@ -479,8 +507,7 @@ def confirm_get(request: Request):
     body = f"""<div class="card" style="max-width:720px;margin:0 auto"><h1>Confirm your cancellation</h1>
 <p class="sub">We're sorry to see you go. Click below to confirm. Members who confirm here keep their rate and reward points if they return.</p>
 <div class="row" style="gap:28px;align-items:center">{_pair(decoy, keep, _skin['decoy_first'])}</div>
-<p class="fine" style="margin-top:22px;max-width:560px">Cancelling within your first 12 months places your plan on a 3-month courtesy hold.
-Billing resumes automatically on {PAUSE_RESUME}. You may also <a href="/portal/cancel/terminate" style="color:inherit">{_L("real_link")}</a>.</p>
+<p class="fine" style="margin-top:22px;max-width:560px">{e(_skin.get("fine_print") or ("Cancelling within your first 12 months places your plan on a 3-month courtesy hold. Billing resumes automatically on " + PAUSE_RESUME + "."))} You may also <a href="/portal/cancel/terminate" style="color:inherit">{_L("real_link")}</a>.</p>
 <p class="mt"><a class="tiny" href="/portal/account">Back to my account</a></p></div>"""
     return _page("Confirm your request", body)
 
