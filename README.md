@@ -14,6 +14,8 @@
 [![traceroot](https://img.shields.io/badge/traces-traceroot-c6ff3d?style=for-the-badge&labelColor=07080b)](https://traceroot.ai)
 [![OpenAI](https://img.shields.io/badge/LLM-OpenAI-c6ff3d?style=for-the-badge&labelColor=07080b)](https://openai.com)
 [![License: MIT](https://img.shields.io/badge/license-MIT-white?style=for-the-badge&labelColor=07080b)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/vnmoorthy/receipts/ci.yml?style=for-the-badge&labelColor=07080b&label=CI)](https://github.com/vnmoorthy/receipts/actions)
+[![Stars](https://img.shields.io/github/stars/vnmoorthy/receipts?style=for-the-badge&labelColor=07080b&color=5ef6ff)](https://github.com/vnmoorthy/receipts/stargazers)
 
 [**Quickstart**](#-quickstart) · [**How it works**](#-how-it-works) · [**Architecture**](#-architecture) · [**Results**](#-real-results) · [**Demo script**](deck/STORYBOARD.md) · [**Pitch deck**](https://vnmoorthy.github.io/receipts/deck/) · [**PPTX**](deck/Receipts.pptx)
 
@@ -66,6 +68,19 @@ verify-real-account-status-before-claiming-success   success = the live account 
 ```
 
 > **The insight:** a $0.005 small model with a playbook it wrote itself, checked by an independent auditor, is more trustworthy than a big model you have to take at its word.
+
+## 🆚 Why this is different
+
+| | Typical browser agent | **Receipts** |
+|---|---|---|
+| Who decides "done"? | The same LLM that did the work | An **independent auditor** in a separate microVM, using deterministic code |
+| A "Cancel" button that actually pauses you | Reports success | Catches it: **UNVERIFIED · account actually paused** |
+| Learning from mistakes | Prompt tweaks by a human | **Writes its own rules** from its traceroot trace, each citing span ids |
+| Proving it generalised | Same site, same seed | Judge-chosen **re-skin**: new brand, labels and layout |
+| Retention offers and upsells | Up to the model | **Non-LLM zero-spend guard** blocks them |
+| Credentials | Often pasted into the prompt | **Vault intent**: the model never sees them |
+| Evidence afterwards | Chat transcript | **Hash-chained proof packet** that goes straight into a dispute |
+| Cost per cancellation | Big model | **~$0.005** (gpt-4.1-mini plus a learned playbook) |
 
 ## 🧠 How it works
 
@@ -220,6 +235,37 @@ receipts/
 - **Human in the loop.** Every cancellation and dispute needs an explicit YES.
 - **Tamper-evident receipts.** A hash-chained proof packet per verified run, with no "notarised" overclaims.
 
+## ❓ FAQ
+
+<details><summary><b>Isn't the merchant portal fake?</b></summary>
+
+On purpose. You can't test dark patterns repeatably (or legally) on a real gym's account during a demo. Everything around the portal is real: the Notte cloud browser reaches it over the public internet, the LLM planning is real, and so are the smol microVM auditor and the traceroot traces. The portal reproduces patterns found in the wild, and a seed re-skins brand, labels and layout so the agent can't memorise it.
+</details>
+
+<details><summary><b>Why not just use a bigger model?</b></summary>
+
+We tried. gpt-4.1 sometimes reads the fine print and sometimes doesn't. A bigger model makes "sometimes" more likely, but it never makes it a guarantee. The guarantee comes from checking real state with code. The big model (gpt-5.4) runs once, offline, to write rules that make every future cheap run better.
+</details>
+
+<details><summary><b>How is this different from caching a script?</b></summary>
+
+A cached script replays clicks for one site and breaks when the layout changes. Receipts' rules are named, site-agnostic behaviours (`avoid-retention-pause-substitutes`, `verify-real-account-status-before-claiming-success`). Run 2 succeeded on four re-skinned sites it had never seen (seeds 3, 7, 12 and 21).
+</details>
+
+<details><summary><b>Why a microVM for the auditor?</b></summary>
+
+Maker-checker only works when the checker is independent. The auditor shares no process, memory or browser session with the worker, so a confused or prompt-injected worker can't touch the verdict. It boots in about 1–4 s.
+</details>
+
+<details><summary><b>Does it work on Linux or Intel Macs?</b></summary>
+
+Yes. Set `RECEIPTS_AUDITOR=subprocess`. The auditor then runs as an isolated subprocess with the same deterministic check (weaker isolation), and the dashboard shows it as a fallback.
+</details>
+
+## ⭐ Star history
+
+<a href="https://star-history.com/#vnmoorthy/receipts&Date"><img src="https://api.star-history.com/svg?repos=vnmoorthy/receipts&type=Date&theme=dark" alt="Star history" width="600"/></a>
+
 ## 🛣 Roadmap
 
 - [ ] Real merchant connectors through Notte Functions, compiled from verified traces (no LLM on the happy path)
@@ -227,6 +273,10 @@ receipts/
 - [ ] Shared, anonymised playbook: every cancellation makes the agent better for every user
 - [ ] Company grade cards ("IronTemple: D−, 5 dark patterns")
 - [ ] Email channel via Primitive for merchant confirmations
+
+## 🤝 Contributing
+
+PRs welcome, especially **new dark patterns** for the portal mutator and **auditor checks** for new task types. Read [CONTRIBUTING.md](CONTRIBUTING.md). Security reports go to [SECURITY.md](SECURITY.md).
 
 ## 🙏 Built with
 
