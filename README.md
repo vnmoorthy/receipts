@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/hero.png" alt="Receipts — the agent that doesn't trust itself" width="100%"/>
+<a href="https://vnmoorthy.github.io/receipts/site/"><img src="docs/render/hero-3d.png" alt="Receipts — the agent that doesn't trust itself" width="100%"/></a>
 
 # Receipts
 
@@ -17,7 +17,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/vnmoorthy/receipts/ci.yml?style=for-the-badge&labelColor=07080b&label=CI)](https://github.com/vnmoorthy/receipts/actions)
 [![Stars](https://img.shields.io/github/stars/vnmoorthy/receipts?style=for-the-badge&labelColor=07080b&color=5ef6ff)](https://github.com/vnmoorthy/receipts/stargazers)
 
-[**Quickstart**](#-quickstart) · [**How it works**](#-how-it-works) · [**Architecture**](#-architecture) · [**Results**](#-real-results) · [**Demo script**](deck/STORYBOARD.md) · [**Pitch deck**](https://vnmoorthy.github.io/receipts/deck/) · [**PPTX**](deck/Receipts.pptx)
+[**🌐 Website**](https://vnmoorthy.github.io/receipts/site/) · [**Quickstart**](#-quickstart) · [**How it works**](#-how-it-works) · [**Architecture**](#-architecture) · [**Results**](#-real-results) · [**Demo script**](deck/STORYBOARD.md) · [**Pitch deck**](https://vnmoorthy.github.io/receipts/deck/) · [**PPTX**](deck/Receipts.pptx)
 
 </div>
 
@@ -33,6 +33,8 @@ Personal agents are great at **claiming** they finished a task. The web is full 
 <img src="docs/screenshot.png" alt="Receipts mission control" width="100%"/>
 <sub>Mission control: live Notte browser, agent trace with fired rules, self-written playbook, auditor stamps, evals, and the approval phone.</sub>
 </div>
+
+<div align="center"><img src="docs/hero.png" alt="Run 1 unverified, Run 2 verified" width="100%"/></div>
 
 ## ✨ What it does
 

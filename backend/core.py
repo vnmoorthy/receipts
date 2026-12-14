@@ -622,6 +622,35 @@ print("AUDIT_JSON=" + json.dumps(out))
 
 
 _smol_lock = threading.Lock()
+_warm: dict = {"vm": None, "boot_ms": None, "booting": False}
+
+
+def _boot_vm():
+    from smol import Machine, MachineConfig, ResourceSpec, ConnectOptions
+    t0 = time.time()
+    cfg = MachineConfig(image="python:3.12-alpine", resources=ResourceSpec(cpus=1, memory_mb=512, network=True))
+    m = Machine.create(cfg, ConnectOptions(target="local"))
+    return m, int((time.time() - t0) * 1000)
+
+
+def prewarm_auditor():
+    """Keep ONE fresh, never-used microVM booted so the next audit starts instantly (each audit still gets a new VM)."""
+    if os.getenv("RECEIPTS_AUDITOR", "smol") != "smol" or _warm["vm"] is not None or _warm["booting"]:
+        return
+
+    def _go():
+        _warm["booting"] = True
+        for attempt in range(3):
+            try:
+                m, ms = _boot_vm()
+                _warm.update(vm=m, boot_ms=ms)
+                log(f"auditor microVM {getattr(m, 'name', 'smol')} pre-booted in {ms} ms (standby)")
+                break
+            except Exception as e:
+                log(f"smol pre-boot attempt {attempt + 1} failed: {str(e)[:120]}", "warn")
+        _warm["booting"] = False
+
+    threading.Thread(target=_go, daemon=True).start()
 
 
 @observe(name="auditor", type="tool")
@@ -631,23 +660,37 @@ def run_audit(kind: str) -> dict:
     t0 = time.time()
     res, backend, vm_id, boot_ms = None, "smol", None, None
     if os.getenv("RECEIPTS_AUDITOR", "smol") == "smol":
-        try:
-            from smol import Machine, MachineConfig, ResourceSpec, ConnectOptions, ExecOptions
-            with _smol_lock:
-                cfg = MachineConfig(image="python:3.12-alpine", resources=ResourceSpec(cpus=1, memory_mb=512, network=True))
-                with Machine.create(cfg, ConnectOptions(target="local")) as m:
-                    boot_ms = int((time.time() - t0) * 1000)
-                    vm_id = getattr(m, "name", None) or getattr(m, "id", None) or "smol-vm"
-                    log(f"auditor microVM {vm_id} booted in {boot_ms} ms")
-                    m.write_file("/workspace/audit.py", AUDITOR_SCRIPT)
-                    r = m.exec(["python", "/workspace/audit.py"], ExecOptions(env=env, workdir="/workspace", timeout=150))
-                    out = r.stdout or ""
-                    if "AUDIT_JSON=" in out:
-                        res = json.loads(out.split("AUDIT_JSON=", 1)[1].strip().splitlines()[0])
-                    else:
-                        log(f"auditor VM error: {(r.stderr or '')[:200]}", "warn")
-        except Exception as e:
-            log(f"smol auditor unavailable ({e}); falling back to subprocess", "warn")
+        with _smol_lock:
+            m = None
+            try:
+                from smol import ExecOptions
+                for _ in range(40):  # a standby VM may still be booting: wait up to ~20s
+                    if _warm["vm"] is not None or not _warm["booting"]:
+                        break
+                    time.sleep(0.5)
+                if _warm["vm"] is not None:
+                    m, boot_ms = _warm["vm"], _warm["boot_ms"]
+                    _warm.update(vm=None, boot_ms=None)
+                else:
+                    m, boot_ms = _boot_vm()
+                vm_id = getattr(m, "name", None) or getattr(m, "id", None) or "smol-vm"
+                log(f"auditor microVM {vm_id} ready (fresh, booted in {boot_ms} ms)")
+                m.write_file("/workspace/audit.py", AUDITOR_SCRIPT)
+                r = m.exec(["python", "/workspace/audit.py"], ExecOptions(env=env, workdir="/workspace", timeout=150))
+                out = r.stdout or ""
+                if "AUDIT_JSON=" in out:
+                    res = json.loads(out.split("AUDIT_JSON=", 1)[1].strip().splitlines()[0])
+                else:
+                    log(f"auditor VM error: {(r.stderr or '')[:200]}", "warn")
+            except Exception as e:
+                log(f"smol auditor unavailable ({str(e)[:160]}); falling back to subprocess", "warn")
+            finally:
+                if m is not None:
+                    try:
+                        m.delete()
+                    except Exception:
+                        pass
+        prewarm_auditor()
     if res is None:
         backend, vm_id = "subprocess", None
         p = subprocess.run([sys.executable, "-c", AUDITOR_SCRIPT], env={**os.environ, **env}, capture_output=True, text=True, timeout=150)

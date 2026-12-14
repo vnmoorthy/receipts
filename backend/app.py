@@ -22,6 +22,7 @@ DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 async def _startup():
     core.bus.loop = asyncio.get_running_loop()
     core.start_imessage_sidecar()
+    core.prewarm_auditor()
 
 
 @app.on_event("shutdown")
