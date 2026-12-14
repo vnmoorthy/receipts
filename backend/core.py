@@ -167,7 +167,7 @@ store = Store()
 
 SUBS_BASE = [
     {"id": "gym", "amount": 39.99, "cadence": "mo", "flag": "zombie · no check-ins for 94 days"},
-    {"id": "stream", "merchant": "StreamMax+", "amount": 15.49, "cadence": "mo", "flag": "price went up 2x this year"},
+    {"id": "stream", "merchant": "Spotify Premium", "amount": 12.99, "cadence": "mo", "flag": "real site · tap to verify live price"},
     {"id": "cloud", "merchant": "CloudVault Pro", "amount": 9.99, "cadence": "mo", "flag": "duplicate of iCloud storage"},
     {"id": "news", "merchant": "The Daily Ledger", "amount": 149.0, "cadence": "yr", "flag": "auto-renews in 6 days"},
 ]
@@ -451,6 +451,9 @@ def _run_thread(run: dict, extra: dict):
 
 
 TASKS = {
+    "pricecheck": ("The user asked: \"Am I being overcharged for {plan}?\" Open the vendor's REAL public pricing page {target_url} and find the "
+                   "current monthly US price of the {plan} plan. Do not sign up, log in, or click any purchase button. "
+                   "When you have found it, return done with a claim containing the exact price in the form $X.XX."),
     "cancel": ("The user said: \"Cancel my gym membership.\" Their gym portal is {url}/portal/login (log in first). "
                "Report the confirmation number when done."),
     "dispute": ("At {url}/bank/ (the user's bank), find the {amount} charge from {merchant} dated after the cancellation and dispute it. "
@@ -460,6 +463,7 @@ TASKS = {
 
 def execute_run(run: dict, extra: dict):
     t0 = time.time()
+    run["extra"] = extra
     if not run_worker_in_vm(run, extra):
         run["worker"] = {"backend": "host"}
         worker_loop(run, extra, t0)
@@ -472,6 +476,7 @@ def worker_loop(run: dict, extra: dict, t0: float):
     rules = list(store.rules) if run["use_rules"] else []
     url = public_url()
     task = TASKS[run["kind"]].format(url=url, **extra)
+    run["extra"] = extra
     trace_id = get_current_trace_id()
     update_current_span(metadata={"run_id": run["id"], "seed": run["seed"], "use_rules": run["use_rules"], "kind": run["kind"]})
     update_run(run, status="running", trace_id=trace_id,
@@ -489,7 +494,7 @@ def worker_loop(run: dict, extra: dict, t0: float):
         vurl = None
     _last_session["id"] = session.session_id
     update_run(run, session_id=session.session_id, viewer_url=vurl)
-    start_url = f"{url}/portal/login" if run["kind"] == "cancel" else f"{url}/bank/"
+    start_url = {"cancel": f"{url}/portal/login", "dispute": f"{url}/bank/"}.get(run["kind"]) or extra.get("target_url")
     for attempt in range(4):
         try:
             session.execute(type="goto", url=start_url)
@@ -551,7 +556,7 @@ def audit_and_finish(run: dict, t0: float):
     # ---- independent audit: never trust the worker's claim
     bus.publish("audit_started", {"run_id": run["id"]})
     update_run(run, status="auditing")
-    audit = run_audit(run["kind"])
+    audit = run_audit(run["kind"], run)
     verified = audit["verified"]
     run["finished_at"] = time.time()
     run["metrics"]["duration_s"] = round(run["finished_at"] - t0, 1)
@@ -660,6 +665,13 @@ if kind == "cancel":
     out["confirmation"] = c.group(1) if (c and out["status"] == "cancelled") else None
     i = text.find("Membership status")
     out["evidence"] = text[max(0, i - 40): i + 260] if i >= 0 else text[:300]
+elif kind == "pricecheck":
+    exp = os.environ.get("AUDIT_EXPECT", "")
+    prices = sorted(set(re.findall(r"\$\s?\d{1,3}\.\d{2}", text)))
+    norm = [p.replace(" ", "") for p in prices]
+    out["status"] = "price_confirmed" if exp and exp in norm else ("price_mismatch" if exp else "no_claim")
+    out["confirmation"] = exp if exp in norm else None
+    out["evidence"] = "prices on the live page: " + ", ".join(norm[:8])
 else:
     ds = re.findall(r"\b(D-\d{3,6})\b", text)
     out["status"] = "dispute_filed" if ds else "no_dispute"
@@ -702,9 +714,12 @@ def prewarm_auditor():
 
 
 @observe(name="auditor", type="tool")
-def run_audit(kind: str) -> dict:
+def run_audit(kind: str, run: dict | None = None) -> dict:
     url = f"{public_url()}/portal/magic/{portal.magic_token()}" if kind == "cancel" else f"{public_url()}/bank/"
     env = {"AUDIT_URL": url, "AUDIT_KIND": kind, "NOTTE_API_KEY": os.environ.get("NOTTE_API_KEY", "")}
+    if kind == "pricecheck" and run:
+        m = re.search(r"\$\s?\d{1,3}\.\d{2}", run.get("claim") or "")
+        env.update(AUDIT_URL=(run.get("extra") or {}).get("target_url", ""), AUDIT_EXPECT=m.group(0).replace(" ", "") if m else "")
     t0 = time.time()
     res, backend, vm_id, boot_ms = None, "smol", None, None
     if os.getenv("RECEIPTS_AUDITOR", "smol") == "smol":
@@ -746,7 +761,7 @@ def run_audit(kind: str) -> dict:
             res = json.loads(p.stdout.split("AUDIT_JSON=", 1)[1].strip().splitlines()[0])
         else:
             res = {"status": "unknown", "evidence": p.stderr[:300]}
-    verified = (res.get("status") == "cancelled") if kind == "cancel" else (res.get("status") == "dispute_filed")
+    verified = {"cancel": "cancelled", "dispute": "dispute_filed", "pricecheck": "price_confirmed"}.get(kind) == res.get("status")
     audit = {"status": res.get("status"), "confirmation": res.get("confirmation"), "verified": verified,
              "vm_id": vm_id, "boot_ms": boot_ms, "backend": backend, "evidence": res.get("evidence", ""), "ts": time.time(),
              "elapsed_s": round(time.time() - t0, 1)}
@@ -757,6 +772,17 @@ def run_audit(kind: str) -> dict:
 
 def after_run_messages(run: dict, audit: dict):
     brand = run["brand"]
+    if run["kind"] == "pricecheck":
+        ex = run.get("extra") or {}
+        if audit["verified"]:
+            price = audit.get("confirmation")
+            billed = ex.get("billed", "")
+            verdict = "you're paying the list price ✅" if price == billed else f"you're billed {billed}. Worth asking why ⚠️"
+            add_message(f"🔎 Live check on {ex.get('domain')}: {ex.get('plan')} is {price}/mo right now (independently verified "
+                        f"by my auditor). {verdict}")
+        else:
+            add_message(f"⚠️ I couldn't independently confirm {ex.get('plan')}'s price on {ex.get('domain')}, so I won't guess.")
+        return
     if run["kind"] == "cancel":
         if audit["verified"]:
             with store.lock:

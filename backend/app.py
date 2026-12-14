@@ -39,6 +39,10 @@ def api_imessage_inbound(body: dict = Body(...)):
     pending = [m for m in core.store.messages if m.get("approval") and not m["approval"].get("answered")]
     if low in ("yes", "y", "yep", "yeah", "approve", "ok", "do it", "no", "n", "nope", "stop", "cancel it") and pending:
         return api_approve({"message_id": pending[-1]["id"], "answer": "no" if low in ("no", "n", "nope", "stop") else "yes"})
+    if "price" in low or "overcharg" in low:
+        core.add_message(text, "user")
+        _start("pricecheck", False, dict(PRICECHECK))
+        return core.add_message("Checking Spotify's real price on spotify.com now…")
     if "cancel" in low:
         target = next((s for s in core.subscriptions() if s["id"] != "gym" and s["merchant"].split()[0].lower() in low), None)
         return api_cancel_request({"sub_id": target["id"] if target else "gym"})
@@ -82,8 +86,16 @@ def _start(kind: str, use_rules: bool, extra: dict | None = None):
         raise HTTPException(409, str(e))
 
 
+PRICECHECK = {"target_url": "https://www.spotify.com/us/premium/", "plan": "Spotify Premium Individual",
+              "domain": "spotify.com", "billed": "$12.99"}
+
+
 @app.post("/api/run")
 def api_run(body: dict = Body(default={})):
+    if body.get("kind") == "pricecheck":
+        run = _start("pricecheck", False, dict(PRICECHECK))
+        core.push_state()
+        return run
     run = _start("cancel", bool(body.get("use_rules", True)))
     core.push_state()
     return run
@@ -95,6 +107,10 @@ def api_cancel_request(body: dict = Body(...)):
     if not sub:
         raise HTTPException(404, "unknown subscription")
     core.add_message(f"Cancel {sub['merchant']}", "user")
+    if sub["id"] == "stream":
+        return core.add_message(
+            f"Before you cancel {sub['merchant']}: want me to check its REAL current price on {PRICECHECK['domain']} (live site, read-only) "
+            f"so you know if you're being overcharged?", approval={"kind": "pricecheck", "sub_id": sub["id"]})
     if sub["id"] != "gym":
         return core.add_message(f"{sub['merchant']} doesn't have a portal connector in this demo yet — I've queued it and will "
                                 f"watch for its next ${sub['amount']} charge.")
@@ -124,6 +140,9 @@ def api_approve(body: dict = Body(...)):
         has_rules = bool(core.store.rules)
         _start("cancel", has_rules)
         core.add_message("On it. Opening a fresh cloud browser" + (f" with my playbook ({len(core.store.rules)} rules)…" if has_rules else "…"))
+    elif kind == "pricecheck":
+        _start("pricecheck", False, dict(PRICECHECK))
+        core.add_message("Opening spotify.com in a fresh cloud browser…")
     elif kind == "dispute":
         _start("dispute", True, m["approval"].get("extra"))
         core.add_message("Filing the dispute with your proof packet…")
